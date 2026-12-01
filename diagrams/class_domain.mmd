@@ -1,0 +1,118 @@
+classDiagram
+    direction TB
+    class User {
+        <<abstract>>
+        -int id
+        -String fullName
+        -String email
+        -String passwordHash
+        -UserStatus status
+        +login(password) Session
+        +block()
+    }
+    class Farmer {
+        +registerFarm(data) Farm
+        +publishProduct(data) Product
+        +addBatch(product, batch) ProductBatch
+        +confirmOrder(order)
+    }
+    class Buyer {
+        +searchCatalog(filter) List~ProductBatch~
+        +placeOrder(cart, dispatchAt) Order
+        +cancelOrder(order)
+        +leaveReview(order, rating, text) Review
+    }
+    class Moderator {
+        +reviewProduct(product, decision, reason) ModerationCase
+        +hideReview(review)
+        +verifyFarm(farm)
+    }
+    class Region {
+        -int id
+        -String name
+        +transitHoursTo(other) float
+    }
+    class Farm {
+        -int id
+        -String name
+        -String binIin
+        -boolean verified
+    }
+    class Category {
+        -int id
+        -String name
+        -boolean perishable
+        -float maxDeliveryHours
+        -float minShelfAfterDelivery
+    }
+    class Product {
+        -int id
+        -String name
+        -Unit unit
+        -float pricePerUnit
+        -float minOrderQty
+        -ModerationStatus status
+        +isOrderable() boolean
+    }
+    class ProductBatch {
+        -int id
+        -DateTime harvestedAt
+        -DateTime expiresAt
+        -float qtyAvailable
+        +reserve(qty)
+        +release(qty)
+    }
+    class Order {
+        -int id
+        -OrderStatus status
+        -DateTime plannedDispatchAt
+        -String deliveryAddress
+        +total() float
+        +confirm()
+        +cancel()
+    }
+    class OrderItem {
+        -float quantity
+        -float unitPrice
+        +subtotal() float
+    }
+    class Delivery {
+        -String trackingCode
+        -DeliveryStatus status
+        -DateTime etaAt
+        +updateStatus(s)
+    }
+    class Payment {
+        -PaymentMethod method
+        -float amount
+        -PaymentStatus status
+    }
+    class Review {
+        -int rating
+        -String comment
+        -ModerationStatus status
+    }
+    class ModerationCase {
+        -Decision decision
+        -String reason
+        -DateTime decidedAt
+    }
+
+    User <|-- Farmer
+    User <|-- Buyer
+    User <|-- Moderator
+    User "*" --> "1" Region : живёт в
+    Farmer "1" o-- "1..*" Farm : владеет
+    Farm "*" --> "1" Region : расположена в
+    Farm "1" o-- "*" Product : предлагает
+    Category "1" --> "*" Product : классифицирует
+    Product "1" *-- "*" ProductBatch : партии
+    Buyer "1" --> "*" Order : оформляет
+    Farm "1" --> "*" Order : поставщик
+    Order "1" *-- "1..*" OrderItem : состоит из
+    OrderItem "*" --> "1" ProductBatch : резервирует
+    Order "1" *-- "0..1" Delivery : доставка
+    Order "1" *-- "0..*" Payment : оплата
+    Order "1" --> "0..1" Review : отзыв
+    Moderator "1" --> "*" ModerationCase : выносит
+    Product "1" --> "*" ModerationCase : проверяется

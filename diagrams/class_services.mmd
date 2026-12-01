@@ -1,0 +1,58 @@
+classDiagram
+    direction LR
+    class Order {
+        -OrderStatus status
+        -DateTime plannedDispatchAt
+        +total() float
+    }
+    class ProductBatch {
+        -DateTime expiresAt
+        -float qtyAvailable
+        +reserve(qty)
+        +release(qty)
+    }
+    class Category {
+        -boolean perishable
+        -float maxDeliveryHours
+        -float minShelfAfterDelivery
+    }
+    class OrderService {
+        -PaymentGateway gateway
+        -DeliveryEstimator estimator
+        +checkout(cart, buyer, dispatchAt) Order
+        +cancel(order)
+    }
+    class DeliveryEstimator {
+        +transitHours(farmRegion, buyerRegion) float
+        +eta(dispatchAt, hours) DateTime
+    }
+    class FreshnessPolicy {
+        <<interface>>
+        +check(batch, transitHours, dispatchAt) FreshnessResult
+    }
+    class PerishablePolicy {
+        -float maxDeliveryHours
+        -float minShelfAfterDelivery
+        +check(batch, transitHours, dispatchAt) FreshnessResult
+    }
+    class NonPerishablePolicy {
+        +check(batch, transitHours, dispatchAt) FreshnessResult
+    }
+    class PaymentGateway {
+        <<interface>>
+        +charge(order, amount) PaymentResult
+        +refund(payment)
+    }
+    class KaspiPayAdapter {
+        +charge(order, amount) PaymentResult
+        +refund(payment)
+    }
+    OrderService ..> Order : создаёт
+    OrderService --> DeliveryEstimator : использует
+    OrderService --> FreshnessPolicy : проверяет свежесть
+    OrderService --> PaymentGateway : принимает оплату
+    OrderService ..> ProductBatch : резервирует
+    FreshnessPolicy <|.. PerishablePolicy
+    FreshnessPolicy <|.. NonPerishablePolicy
+    PaymentGateway <|.. KaspiPayAdapter
+    Category ..> FreshnessPolicy : определяет стратегию

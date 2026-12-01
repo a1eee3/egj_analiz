@@ -1,0 +1,3 @@
+{ "theme": "default",
+  "themeVariables": { "fontFamily": "DejaVu Sans, Arial, sans-serif" },
+  "sequence": { "wrap": false, "actorMargin": 40, "width": 130, "messageFontSize": 15, "noteFontSize": 15, "actorFontSize": 15 } }

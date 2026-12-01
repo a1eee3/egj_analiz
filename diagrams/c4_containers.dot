@@ -1,0 +1,36 @@
+digraph C4_L2 {
+  rankdir=TB; nodesep=0.7; ranksep=1.2; bgcolor=white; compound=true;
+  node [fontname="DejaVu Sans", fontsize=11, shape=box, style="filled,rounded", margin="0.22,0.16"];
+  edge [fontname="DejaVu Sans", fontsize=9.5, color="#555555"];
+  labelloc=t; fontname="DejaVu Sans"; fontsize=15;
+  label="C4, уровень 2 — Контейнеры системы «АгроМост»";
+
+  Farmer [label="Фермер", fillcolor="#08427B", fontcolor=white, color="#052E56"];
+  Buyer  [label="Покупатель", fillcolor="#08427B", fontcolor=white, color="#052E56"];
+  Mod    [label="Модератор", fillcolor="#08427B", fontcolor=white, color="#052E56"];
+
+  subgraph cluster_sys {
+    label="Система «АгроМост»"; fontname="DejaVu Sans"; fontsize=12; style="dashed,rounded"; color="#444444";
+    Web [label="Веб-клиент (PWA)\n[React + TypeScript]\nИнтерфейс всех ролей,\nработает с мобильных от 360 px", fillcolor="#438DD5", fontcolor=white, color="#2E6295"];
+    API [label="API-приложение\n[Python / FastAPI,\nмодульный монолит]\nКаталог, заказы, правило\nсвежести, модерация", fillcolor="#438DD5", fontcolor=white, color="#2E6295"];
+    Worker [label="Фоновый обработчик\n[Python, планировщик]\nУведомления, партии с\nистекающим сроком, сверка платежей", fillcolor="#438DD5", fontcolor=white, color="#2E6295"];
+    DB [label="База данных\n[PostgreSQL]\nПользователи, товары, партии,\nзаказы, платежи, журнал", shape=cylinder, fillcolor="#438DD5", fontcolor=white, color="#2E6295"];
+    Files [label="Файловое хранилище\n[S3-совместимое]\nФото товаров, документы", shape=cylinder, fillcolor="#438DD5", fontcolor=white, color="#2E6295"];
+  }
+
+  Kaspi [label="Kaspi Pay\n[Внешняя система]", fillcolor="#999999", fontcolor=white, color="#6B6B6B"];
+  Logi  [label="Логистический партнёр\n[Внешняя система]", fillcolor="#999999", fontcolor=white, color="#6B6B6B"];
+  Notif [label="Провайдер SMS / email / push\n[Внешняя система]", fillcolor="#999999", fontcolor=white, color="#6B6B6B"];
+
+  {rank=same; Farmer; Buyer; Mod;}
+  Farmer -> Web [label="[HTTPS]"]; Buyer -> Web [label="[HTTPS]"]; Mod -> Web [label="[HTTPS]"];
+  Web -> API [label="JSON / REST, HTTPS\n(JWT)"];
+  API -> DB [label="SQL (TCP, TLS)"];
+  API -> Files [label="S3 API"];
+  Worker -> DB [label="SQL"];
+  API -> Worker [label="очередь задач", style=dashed];
+  API -> Kaspi [label="REST + webhook"];
+  API -> Logi  [label="REST (Adapter)"];
+  Worker -> Notif [label="REST"];
+  {rank=same; Kaspi; Logi; Notif;}
+}

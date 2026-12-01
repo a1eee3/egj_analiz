@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    actor F as Фермер
+    participant UI as Веб-клиент
+    participant API as API (ProductService)
+    participant DB as База данных
+    actor M as Модератор
+    participant NOT as Уведомления
+    F->>UI: Заполняет карточку товара и партию
+    UI->>API: POST /products {данные, фото}
+    API->>DB: INSERT product (status = PENDING)
+    API-->>UI: 201 «Товар отправлен на модерацию»
+    M->>UI: Открывает очередь модерации
+    UI->>API: GET /moderation/queue
+    API->>DB: SELECT товары PENDING
+    DB-->>API: список
+    API-->>UI: очередь
+    M->>UI: Принимает решение (одобрить / вернуть / отклонить)
+    UI->>API: POST /moderation/{id} {decision, reason}
+    API->>DB: INSERT moderation_case и UPDATE product.status
+    API->>NOT: уведомить фермера (SMS / email)
+    NOT-->>F: «Товар одобрен» или причина отказа
+    API-->>UI: 200 OK

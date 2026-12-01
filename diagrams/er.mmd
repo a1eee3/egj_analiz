@@ -1,0 +1,91 @@
+erDiagram
+    REGIONS ||--o{ REGION_TRANSIT : "region_a / region_b"
+    REGIONS ||--o{ USERS : "находится в"
+    REGIONS ||--o{ FARMS : "находится в"
+    USERS ||--o{ FARMS : "владеет"
+    FARMS ||--o{ PRODUCTS : "предлагает"
+    CATEGORIES ||--o{ PRODUCTS : "классифицирует"
+    PRODUCTS ||--o{ PRODUCT_BATCHES : "поставляется партиями"
+    USERS ||--o{ ORDERS : "покупатель"
+    FARMS ||--o{ ORDERS : "поставщик"
+    ORDERS ||--|{ ORDER_ITEMS : "содержит"
+    PRODUCT_BATCHES ||--o{ ORDER_ITEMS : "резервируется"
+    ORDERS ||--o| DELIVERIES : "доставляется"
+    ORDERS ||--o{ PAYMENTS : "оплачивается"
+    ORDERS ||--o| REVIEWS : "получает отзыв"
+    PRODUCTS ||--o{ MODERATION_CASES : "проверяется"
+    USERS ||--o{ MODERATION_CASES : "модератор"
+    USERS ||--o{ NOTIFICATIONS : "получает"
+
+    REGIONS { int id PK
+        string name_ru UK
+        string name_kk }
+    REGION_TRANSIT { int region_a PK,FK
+        int region_b PK,FK
+        real transit_hours }
+    USERS { int id PK
+        string role
+        string full_name
+        string email UK
+        string phone
+        string password_hash
+        int region_id FK
+        string status }
+    FARMS { int id PK
+        int owner_id FK
+        string name
+        int region_id FK
+        string bin_iin
+        int is_verified }
+    CATEGORIES { int id PK
+        string name_ru UK
+        int is_perishable
+        real max_delivery_hours
+        real min_shelf_after_delivery_hours }
+    PRODUCTS { int id PK
+        int farm_id FK
+        int category_id FK
+        string name
+        string unit
+        real price_per_unit
+        real min_order_qty
+        string moderation_status }
+    PRODUCT_BATCHES { int id PK
+        int product_id FK
+        string harvested_at
+        string expires_at
+        real qty_available }
+    ORDERS { int id PK
+        int buyer_id FK
+        int farm_id FK
+        string status
+        string planned_dispatch_at
+        string delivery_address }
+    ORDER_ITEMS { int id PK
+        int order_id FK
+        int batch_id FK
+        real quantity
+        real unit_price }
+    DELIVERIES { int id PK
+        int order_id FK,UK
+        string provider
+        string status
+        string eta_at }
+    PAYMENTS { int id PK
+        int order_id FK
+        string method
+        real amount
+        string status }
+    REVIEWS { int id PK
+        int order_id FK,UK
+        int rating
+        string moderation_status }
+    MODERATION_CASES { int id PK
+        int product_id FK
+        int moderator_id FK
+        string decision }
+    NOTIFICATIONS { int id PK
+        int user_id FK
+        string type
+        string channel
+        string message }

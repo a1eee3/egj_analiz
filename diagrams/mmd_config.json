@@ -1,0 +1,7 @@
+{
+  "theme": "default",
+  "themeVariables": { "fontSize": "26px", "fontFamily": "DejaVu Sans, Arial, sans-serif" },
+  "class": { "nodeSpacing": 25, "rankSpacing": 35, "padding": 6 },
+  "er": { "fontSize": 24, "entityPadding": 8, "minEntityWidth": 90, "diagramPadding": 10, "layoutDirection": "TB" },
+  "sequence": { "actorMargin": 30, "width": 120, "height": 40, "boxMargin": 6, "messageFontSize": 22, "noteFontSize": 22, "actorFontSize": 22, "messageMargin": 28, "wrap": true }
+}

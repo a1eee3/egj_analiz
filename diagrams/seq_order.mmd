@@ -1,0 +1,40 @@
+sequenceDiagram
+    autonumber
+    actor B as Покупатель
+    participant UI as Веб-клиент
+    participant API as API (OrderService)
+    participant DB as База данных
+    participant EST as DeliveryEstimator
+    participant POL as FreshnessPolicy
+    participant PAY as Kaspi Pay
+    participant NOT as Уведомления
+    B->>UI: Нажимает «Оформить заказ» (корзина, дата отправки)
+    UI->>API: POST /orders {items, dispatchAt}
+    API->>DB: Загрузить партии, категории, регионы
+    DB-->>API: партии + правила категорий
+    loop Для каждой позиции корзины
+        API->>EST: transitHours(регион фермы, регион покупателя)
+        EST-->>API: часы в пути
+        API->>POL: check(партия, часы в пути, dispatchAt)
+        POL-->>API: OK или нарушение (причина)
+    end
+    alt Есть нарушение правила свежести
+        API-->>UI: 422 FRESHNESS_RULE_VIOLATION + причины + альтернативы
+        UI-->>B: Позиция подсвечена: «не успеет дойти свежей», предложены другие партии/время
+    else Все позиции проходят проверку
+        API->>DB: BEGIN: создать заказ и позиции, зарезервировать остаток
+        Note over API,DB: Триггер БД повторно проверяет правило свежести
+        API->>PAY: charge(заказ, сумма)
+        alt Оплата успешна
+            PAY-->>API: PAID
+            API->>DB: COMMIT (статус NEW, платёж PAID)
+            API->>NOT: уведомить фермера о новом заказе
+            API-->>UI: 201 Created {orderId}
+            UI-->>B: Экран «Заказ оформлен»
+        else Оплата отклонена
+            PAY-->>API: DECLINED
+            API->>DB: ROLLBACK (остаток возвращён)
+            API-->>UI: 402 PAYMENT_FAILED
+            UI-->>B: Сообщение об ошибке оплаты
+        end
+    end
